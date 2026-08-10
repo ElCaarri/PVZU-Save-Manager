@@ -116,7 +116,7 @@ class PVZSaveManager(QMainWindow):
         main_widget = QWidget()
         self.setCentralWidget(main_widget)
         layout = QVBoxLayout(main_widget)
-        self.resize(900, 650) # Increased size so plants fit comfortably
+        self.resize(900, 650)
 
         exe_layout = QHBoxLayout()
         self.exe_label = QLabel("Ruta del Juego:")
@@ -177,14 +177,13 @@ class PVZSaveManager(QMainWindow):
     def init_basic_tab(self):
         main_basic_layout = QHBoxLayout(self.tab_basic)
         
-        # --- NEW: Scroll container for the left column ---
         left_scroll = QScrollArea()
         left_scroll.setWidgetResizable(True)
-        left_scroll.setStyleSheet("QScrollArea { border: none; background-color: transparent; }") # No border for a clean design
+        left_scroll.setStyleSheet("QScrollArea { border: none; background-color: transparent; }") 
         
         left_widget = QWidget()
         left_column = QVBoxLayout(left_widget)
-        left_column.setContentsMargins(0, 0, 15, 0) # Margin to separate the scroll bar from the boxes
+        left_column.setContentsMargins(0, 0, 15, 0)
         
         # Resources
         self.group_resources = QGroupBox("Recursos Principales")
@@ -226,18 +225,24 @@ class PVZSaveManager(QMainWindow):
         self.spin_feastivus = self.create_spinbox(6)
         self.spin_tangerine = self.create_spinbox(5)
         self.spin_birthday = self.create_spinbox(5)
+        self.spin_lunar = self.create_spinbox(4) 
+        self.spin_birthday2026 = self.create_spinbox(5)
         
         self.lbl_val = QLabel("San Valentín 2026 (Progreso 0-5):")
         self.lbl_fea = QLabel("Navidad 2025 (Progreso 0-6):")
         self.lbl_tan = QLabel("Tangerine Batter (Progreso 0-5):")
         self.lbl_bday = QLabel("Fiesta de Cumpleaños (Progreso 0-5):")
+        self.lbl_lun = QLabel("Año Lunar 2026 (Progreso 0-4):") 
+        self.lbl_bday2026 = QLabel("Fiesta Cumpleaños 2026 (Progreso 0-5):")
 
         form_events.addRow(self.lbl_val, self.spin_valentines)
         form_events.addRow(self.lbl_fea, self.spin_feastivus)
         form_events.addRow(self.lbl_tan, self.spin_tangerine)
         form_events.addRow(self.lbl_bday, self.spin_birthday)
+        form_events.addRow(self.lbl_lun, self.spin_lunar) 
+        form_events.addRow(self.lbl_bday2026, self.spin_birthday2026)
         
-        # --- NEW: Upgrades group ---
+        # --- Upgrades group ---
         self.group_upgrades = QGroupBox("Mejoras / Potenciadores")
         form_upgrades = QVBoxLayout(self.group_upgrades)
         
@@ -245,19 +250,25 @@ class PVZSaveManager(QMainWindow):
         self.chk_upg_7_slots = QCheckBox("7 Espacios para Plantas")
         self.chk_upg_start_sun = QCheckBox("Sol Inicial Extra (Nivel 1)")
         self.chk_upg_sunshovel_2 = QCheckBox("Pala de Sol (Nivel 2)")
+        self.chk_upg_mowerlaunch = QCheckBox("Lanzacéspedes")
+        self.chk_upg_firstaid = QCheckBox("Primeros Auxilios")
+        self.chk_upg_instantrecharge = QCheckBox("Recarga Instantánea")
         
         form_upgrades.addWidget(self.chk_upg_sunshovel_1)
         form_upgrades.addWidget(self.chk_upg_7_slots)
         form_upgrades.addWidget(self.chk_upg_start_sun)
         form_upgrades.addWidget(self.chk_upg_sunshovel_2)
+        form_upgrades.addWidget(self.chk_upg_mowerlaunch)
+        form_upgrades.addWidget(self.chk_upg_firstaid)
+        form_upgrades.addWidget(self.chk_upg_instantrecharge)
 
         left_column.addWidget(self.group_resources)
         left_column.addWidget(self.group_keys)
         left_column.addWidget(self.group_events)
         left_column.addWidget(self.group_upgrades)
-        left_column.addStretch() # Prevents boxes from stretching vertically if the window is large
+        left_column.addStretch() 
         
-        left_scroll.setWidget(left_widget) # Assign the column to the scroll area
+        left_scroll.setWidget(left_widget) 
         
         # Right Column (Plants)
         right_column = QVBoxLayout()
@@ -265,7 +276,6 @@ class PVZSaveManager(QMainWindow):
         self.group_plants = QGroupBox("Desbloqueo de Plantas")
         plants_layout = QVBoxLayout(self.group_plants)
         
-        # Buttons to check all or uncheck all
         plants_btn_layout = QHBoxLayout()
         self.btn_unlock_all = QPushButton("Desbloquear Todas")
         self.btn_unlock_all.clicked.connect(self.unlock_all_plants)
@@ -275,7 +285,6 @@ class PVZSaveManager(QMainWindow):
         plants_btn_layout.addWidget(self.btn_lock_all)
         plants_layout.addLayout(plants_btn_layout)
         
-        # Scroll area for checkboxes
         self.plants_scroll = QScrollArea()
         self.plants_scroll.setWidgetResizable(True)
         self.plants_scroll_widget = QWidget()
@@ -285,9 +294,8 @@ class PVZSaveManager(QMainWindow):
         plants_layout.addWidget(self.plants_scroll)
         right_column.addWidget(self.group_plants)
 
-        # Add both columns to the main layout of the basic tab
-        main_basic_layout.addWidget(left_scroll, stretch=1) # Add the scroll widget
-        main_basic_layout.addLayout(right_column, stretch=2) # Give more space to plants
+        main_basic_layout.addWidget(left_scroll, stretch=1) 
+        main_basic_layout.addLayout(right_column, stretch=2) 
 
     def init_advanced_tab(self):
         layout = QVBoxLayout(self.tab_advanced)
@@ -354,15 +362,18 @@ class PVZSaveManager(QMainWindow):
         self.lbl_fea.setText(tr.get("lbl_fea", "Navidad:"))
         self.lbl_tan.setText(tr.get("lbl_tan", "Tangerine Batter:"))
         self.lbl_bday.setText(tr.get("lbl_bday", "Fiesta de Cumpleaños:"))
+        self.lbl_lun.setText(tr.get("lbl_lun", "Año Lunar 2026 (Progreso 0-4):")) 
+        self.lbl_bday2026.setText(tr.get("lbl_bday2026", "Fiesta Cumpleaños 2026 (Progreso 0-5):"))
 
-        # Translations for upgrades
         self.group_upgrades.setTitle(tr.get("grp_upgrades", "Mejoras / Potenciadores"))
         self.chk_upg_sunshovel_1.setText(tr.get("upg_sunshovel_1", "Pala de Sol (Nivel 1)"))
         self.chk_upg_7_slots.setText(tr.get("upg_7_slots", "7 Espacios para Plantas"))
         self.chk_upg_start_sun.setText(tr.get("upg_start_sun", "Sol Inicial Extra (Nivel 1)"))
         self.chk_upg_sunshovel_2.setText(tr.get("upg_sunshovel_2", "Pala de Sol (Nivel 2)"))
+        self.chk_upg_mowerlaunch.setText(tr.get("upg_mowerlaunch", "Lanzacéspedes"))
+        self.chk_upg_firstaid.setText(tr.get("upg_firstaid", "Primeros Auxilios"))
+        self.chk_upg_instantrecharge.setText(tr.get("upg_instantrecharge", "Recarga Instantánea"))
 
-        # Translations for plants
         self.group_plants.setTitle(tr.get("grp_plants", "Desbloqueo de Plantas"))
         self.btn_unlock_all.setText(tr.get("btn_unlock_all", "Desbloquear Todas"))
         self.btn_lock_all.setText(tr.get("btn_lock_all", "Bloquear Todas"))
@@ -469,31 +480,36 @@ class PVZSaveManager(QMainWindow):
         birthday_quest = mainquests.get("birthdayparty0", {})
         self.spin_birthday.setValue(int(birthday_quest.get("progress", 0)))
 
+        lunar_quest = mainquests.get("lunar2026", {}) 
+        self.spin_lunar.setValue(int(lunar_quest.get("progress", 0)))
+
+        birthday2026_quest = mainquests.get("birthdayparty2026", {})
+        self.spin_birthday2026.setValue(int(birthday2026_quest.get("progress", 0)))
+
         # --- UPGRADES LOGIC ---
         upgrades = self.current_data.get("upgradeprogress", [])
         self.chk_upg_sunshovel_1.setChecked("upgrade_sunshovel_lvl1" in upgrades)
         self.chk_upg_7_slots.setChecked("upgrade_7_slots" in upgrades)
         self.chk_upg_start_sun.setChecked("upgrade_starting_sun_lvl1" in upgrades)
         self.chk_upg_sunshovel_2.setChecked("upgrade_sunshovel_lvl2" in upgrades)
+        self.chk_upg_mowerlaunch.setChecked("upgrade_mowerlaunch" in upgrades)
+        self.chk_upg_firstaid.setChecked("upgrade_firstaid" in upgrades)
+        self.chk_upg_instantrecharge.setChecked("upgrade_instantrecharge" in upgrades)
 
-        # --- PLANTS LOGIC (Dynamic creation and update) ---
+        # --- PLANTS LOGIC ---
         plants_data = self.current_data.get("plant", {})
         
-        # Iterate over plants that exist in the JSON
         for plant_key, plant_info in plants_data.items():
-            # If the plant does not yet have a checkbox in the UI, create it
             if plant_key not in self.plant_checkboxes:
                 cb = QCheckBox(plant_key)
                 self.plant_checkboxes[plant_key] = cb
                 self.plants_grid_layout.addWidget(cb, self.plant_grid_row, self.plant_grid_col)
                 
-                # Arrange in 3 columns
                 self.plant_grid_col += 1
                 if self.plant_grid_col > 2:
                     self.plant_grid_col = 0
                     self.plant_grid_row += 1
 
-            # Update checkbox state (1.0 = checked, otherwise unchecked)
             is_owned = (plant_info.get("owned", 0.0) == 1.0)
             self.plant_checkboxes[plant_key].setChecked(is_owned)
 
@@ -517,6 +533,8 @@ class PVZSaveManager(QMainWindow):
         fea_progress = float(self.spin_feastivus.value())
         tan_progress = float(self.spin_tangerine.value())
         bday_progress = float(self.spin_birthday.value())
+        lun_progress = float(self.spin_lunar.value()) 
+        bday2026_progress = float(self.spin_birthday2026.value())
         
         if "travellog" not in self.current_data:
             self.current_data["travellog"] = {"mainquests": {}}
@@ -554,6 +572,22 @@ class PVZSaveManager(QMainWindow):
         if "displaynum" not in bday_quest:
             bday_quest["displaynum"] = 0.0
         self.current_data["travellog"]["mainquests"]["birthdayparty0"] = bday_quest
+
+        lun_quest = self.current_data["travellog"]["mainquests"].get("lunar2026", {})
+        lun_quest["progress"] = lun_progress
+        lun_quest["finished"] = 1.0 if lun_progress >= 4.0 else 0.0
+        lun_quest["anim"] = "new"
+        if "displaynum" not in lun_quest:
+            lun_quest["displaynum"] = 0.0
+        self.current_data["travellog"]["mainquests"]["lunar2026"] = lun_quest
+
+        bday2026_quest = self.current_data["travellog"]["mainquests"].get("birthdayparty2026", {})
+        bday2026_quest["progress"] = bday2026_progress
+        bday2026_quest["finished"] = 1.0 if bday2026_progress >= 5.0 else 0.0
+        bday2026_quest["anim"] = "new"
+        if "displaynum" not in bday2026_quest:
+            bday2026_quest["displaynum"] = 0.0
+        self.current_data["travellog"]["mainquests"]["birthdayparty2026"] = bday2026_quest
 
         if "levelprogress" not in self.current_data:
             self.current_data["levelprogress"] = {}
@@ -595,19 +629,39 @@ class PVZSaveManager(QMainWindow):
                 lvl_data["finished"] = 0.0
             self.current_data["levelprogress"][lvl_key] = lvl_data
 
+        for i in range(1, 5):
+            lvl_key = f"lunar20260{i}"
+            lvl_data = self.current_data["levelprogress"].get(lvl_key, {"unlocked": 0.0, "anim": "locked", "finished": 0.0})
+            if i <= int(lun_progress):
+                lvl_data["finished"] = 1.0
+            else:
+                lvl_data["finished"] = 0.0
+            self.current_data["levelprogress"][lvl_key] = lvl_data
+
+        for i in range(1, 6):
+            lvl_key = f"birthday20260{i}"
+            lvl_data = self.current_data["levelprogress"].get(lvl_key, {"unlocked": 0.0, "anim": "locked", "finished": 0.0})
+            if i <= int(bday2026_progress):
+                lvl_data["finished"] = 1.0
+            else:
+                lvl_data["finished"] = 0.0
+            self.current_data["levelprogress"][lvl_key] = lvl_data
+
         # --- UPGRADES LOGIC (Save to JSON) ---
         new_upgrades = []
         if self.chk_upg_sunshovel_1.isChecked(): new_upgrades.append("upgrade_sunshovel_lvl1")
         if self.chk_upg_7_slots.isChecked(): new_upgrades.append("upgrade_7_slots")
         if self.chk_upg_start_sun.isChecked(): new_upgrades.append("upgrade_starting_sun_lvl1")
         if self.chk_upg_sunshovel_2.isChecked(): new_upgrades.append("upgrade_sunshovel_lvl2")
+        if self.chk_upg_mowerlaunch.isChecked(): new_upgrades.append("upgrade_mowerlaunch")
+        if self.chk_upg_firstaid.isChecked(): new_upgrades.append("upgrade_firstaid")
+        if self.chk_upg_instantrecharge.isChecked(): new_upgrades.append("upgrade_instantrecharge")
         self.current_data["upgradeprogress"] = new_upgrades
 
         # --- PLANTS LOGIC (Save to JSON) ---
         if "plant" in self.current_data:
             for plant_key, cb in self.plant_checkboxes.items():
                 if plant_key in self.current_data["plant"]:
-                    # Save as 1.0 if checked, 0.0 if unchecked
                     self.current_data["plant"][plant_key]["owned"] = 1.0 if cb.isChecked() else 0.0
 
     def update_data_from_advanced_ui(self):
