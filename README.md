@@ -13,14 +13,19 @@ Modify your save values safely through a clean and easy-to-use interface:
 * **Resources:** Edit your amount of Coins, Gems (Diamonds), and Tacos.  
 * **World Keys:** Add or remove keys for any world (Ancient Egypt, Pirate Seas, Far Future, Dragon Palace, etc.).  
 * **Events \- Travel Log:** Missed an event or want to play it again? Reset or modify your progress in special events such as:  
-  * Valenbrainz 2026  
-  * Feastivus 2025  
-  * Tangerine Batter  
-  * Birthdayz Party  
+  * Valenbrainz 2026
+  * Feastivus 2025
+  * Tangerine Batter
+  * Lunar New Year 2026
+  * Birthdayz Party (Including Birthday Party 2026)
 * **Upgrades / Boosters:** Quickly enable or disable game upgrades such as:  
-  * Sun Shovel (Level 1 & 2\)  
-  * 7 Seed Slots  
-  * Extra Starting Sun (Level 1\)  
+  * Sun Shovel (Level 1 & 2)
+  * 7 Seed Slots
+  * Extra Starting Sun (Level 1)
+  * Mower Launch
+  * Wall-nut First Aid
+  * Instant Recharge
+
 * **Unlock Plants:** A dedicated panel with checkboxes to individually unlock or lock any plant in the game, with quick buttons to "Unlock All" or "Lock All".
 
 ### **💻 Advanced Mode (JSON Editor)**
