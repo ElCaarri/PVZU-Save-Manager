@@ -39,6 +39,41 @@ def load_translations():
 
 TRANSLATIONS = load_translations()
 
+# Upgrades (id used in "upgradeprogress", lang key, default text).
+# Taken from the items with "kind": "upgrade" in LOOTALMANAC.json.
+UPGRADES = [
+    ("upgrade_7_slots", "upg_7_slots", "7 Espacios para Plantas"),
+    ("upgrade_8_slots", "upg_8_slots", "8 Espacios para Plantas"),
+    ("upgrade_starting_sun_lvl1", "upg_start_sun", "Sol Inicial Extra (Nivel 1)"),
+    ("upgrade_starting_sun_lvl2", "upg_start_sun_2", "Sol Inicial Extra (Nivel 2)"),
+    ("upgrade_sunshovel_lvl1", "upg_sunshovel_1", "Pala de Sol (Nivel 1)"),
+    ("upgrade_sunshovel_lvl2", "upg_sunshovel_2", "Pala de Sol (Nivel 2)"),
+    ("upgrade_sunshovel_lvl3", "upg_sunshovel_3", "Pala de Sol (Nivel 3)"),
+    ("upgrade_sunshovel_lvl4", "upg_sunshovel_4", "Pala de Sol (Nivel 4)"),
+    ("upgrade_sunshovel_lvl5", "upg_sunshovel_5", "Pala de Sol (Nivel 5)"),
+    ("upgrade_valuablemowers_lvl1", "upg_valuablemowers_1", "Cortacéspedes Valiosos (Nivel 1)"),
+    ("upgrade_valuablemowers_lvl2", "upg_valuablemowers_2", "Cortacéspedes Valiosos (Nivel 2)"),
+    ("upgrade_mowerlaunch", "upg_mowerlaunch", "Lanzacéspedes"),
+    ("upgrade_firstaid", "upg_firstaid", "Primeros Auxilios"),
+    ("upgrade_instantrecharge", "upg_instantrecharge", "Recarga Instantánea"),
+    ("upgrade_pf_slots_lvl1", "upg_pf_slots_1", "Espacios de Fertilizante (Nivel 1)"),
+    ("upgrade_pf_slots_lvl2", "upg_pf_slots_2", "Espacios de Fertilizante (Nivel 2)"),
+]
+
+# Worlds that can be completed with one click.
+# "gate" is the prefix of the world's keys inside "gateprogress".
+WORLD_COMPLETE_INFO = {
+    "egypt": {"gate": "EGYPTIAN_GATE_"},
+    "pirate": {"gate": "PIRATE_GATE_"},
+    "cowboy": {"gate": "COWBOY_GATE_"},
+    "kungfu": {"gate": "KUNGFU_GATE_"},
+    "future": {"gate": "FUTURE_GATE_"},
+    "mausoleum": {"gate": "MAUSOLEUM_GATE_"},
+    "palace": {"gate": "PALACE_GATE_"},
+    "dark": {"gate": "DARK_GATE_"},
+    "beach": {"gate": "BEACH_GATE_"},
+}
+
 class SettingsDialog(QDialog):
     def __init__(self, parent=None, current_format="sav", current_lang="es"):
         super().__init__(parent)
@@ -208,7 +243,7 @@ class PVZSaveManager(QMainWindow):
         self.world_keys_spins = {}
         self.lbl_keys = {}
         
-        worlds = ["egypt", "pirate", "cowboy", "kungfu", "future", "mausoleum", "palace"]
+        worlds = ["egypt", "pirate", "cowboy", "kungfu", "future", "mausoleum", "palace", "dark", "beach", "worldkey"]
         
         for world_key in worlds:
             spin = self.create_spinbox(999)
@@ -227,6 +262,8 @@ class PVZSaveManager(QMainWindow):
         self.spin_birthday = self.create_spinbox(5)
         self.spin_lunar = self.create_spinbox(4) 
         self.spin_birthday2026 = self.create_spinbox(5)
+        self.spin_summer = self.create_spinbox(5)
+        self.spin_halloween = self.create_spinbox(5)
         
         self.lbl_val = QLabel("San Valentín 2026 (Progreso 0-5):")
         self.lbl_fea = QLabel("Navidad 2025 (Progreso 0-6):")
@@ -234,6 +271,8 @@ class PVZSaveManager(QMainWindow):
         self.lbl_bday = QLabel("Fiesta de Cumpleaños (Progreso 0-5):")
         self.lbl_lun = QLabel("Año Lunar 2026 (Progreso 0-4):") 
         self.lbl_bday2026 = QLabel("Fiesta Cumpleaños 2026 (Progreso 0-5):")
+        self.lbl_summer = QLabel("Noche de Verano 2026 (Progreso 0-5):")
+        self.lbl_halloween = QLabel("Halloween 2026 (Progreso 0-5):")
 
         form_events.addRow(self.lbl_val, self.spin_valentines)
         form_events.addRow(self.lbl_fea, self.spin_feastivus)
@@ -241,31 +280,99 @@ class PVZSaveManager(QMainWindow):
         form_events.addRow(self.lbl_bday, self.spin_birthday)
         form_events.addRow(self.lbl_lun, self.spin_lunar) 
         form_events.addRow(self.lbl_bday2026, self.spin_birthday2026)
+        form_events.addRow(self.lbl_summer, self.spin_summer)
+        form_events.addRow(self.lbl_halloween, self.spin_halloween)
         
         # --- Upgrades group ---
         self.group_upgrades = QGroupBox("Mejoras / Potenciadores")
         form_upgrades = QVBoxLayout(self.group_upgrades)
         
-        self.chk_upg_sunshovel_1 = QCheckBox("Pala de Sol (Nivel 1)")
-        self.chk_upg_7_slots = QCheckBox("7 Espacios para Plantas")
-        self.chk_upg_start_sun = QCheckBox("Sol Inicial Extra (Nivel 1)")
-        self.chk_upg_sunshovel_2 = QCheckBox("Pala de Sol (Nivel 2)")
-        self.chk_upg_mowerlaunch = QCheckBox("Lanzacéspedes")
-        self.chk_upg_firstaid = QCheckBox("Primeros Auxilios")
-        self.chk_upg_instantrecharge = QCheckBox("Recarga Instantánea")
-        
-        form_upgrades.addWidget(self.chk_upg_sunshovel_1)
-        form_upgrades.addWidget(self.chk_upg_7_slots)
-        form_upgrades.addWidget(self.chk_upg_start_sun)
-        form_upgrades.addWidget(self.chk_upg_sunshovel_2)
-        form_upgrades.addWidget(self.chk_upg_mowerlaunch)
-        form_upgrades.addWidget(self.chk_upg_firstaid)
-        form_upgrades.addWidget(self.chk_upg_instantrecharge)
+        self.upgrade_checks = {}
+        for upgrade_id, lang_key, default_text in UPGRADES:
+            cb = QCheckBox(default_text)
+            self.upgrade_checks[upgrade_id] = cb
+            form_upgrades.addWidget(cb)
+
+        # --- Complete worlds ---
+        self.group_worlds = QGroupBox("Completar Mundos")
+        worlds_layout = QVBoxLayout(self.group_worlds)
+
+        self.chk_world_levels = QCheckBox("Niveles")
+        self.chk_world_paths = QCheckBox("Caminos")
+        self.chk_world_gates = QCheckBox("Puertas")
+        self.chk_world_rewards = QCheckBox("Recompensas")
+        for chk in (self.chk_world_levels, self.chk_world_paths,
+                    self.chk_world_gates, self.chk_world_rewards):
+            chk.setChecked(True)
+
+        world_checks_layout = QGridLayout()
+        world_checks_layout.addWidget(self.chk_world_levels, 0, 0)
+        world_checks_layout.addWidget(self.chk_world_paths, 0, 1)
+        world_checks_layout.addWidget(self.chk_world_gates, 1, 0)
+        world_checks_layout.addWidget(self.chk_world_rewards, 1, 1)
+        worlds_layout.addLayout(world_checks_layout)
+
+        self.world_buttons = {}
+        world_buttons_layout = QGridLayout()
+        for idx, world in enumerate(WORLD_COMPLETE_INFO):
+            btn = QPushButton(world)
+            btn.clicked.connect(lambda checked=False, w=world: self.complete_world(w))
+            self.world_buttons[world] = btn
+            world_buttons_layout.addWidget(btn, idx // 2, idx % 2)
+        worlds_layout.addLayout(world_buttons_layout)
+
+        self.btn_complete_all = QPushButton("Completar TODOS los mundos")
+        self.btn_complete_all.clicked.connect(self.complete_all_worlds)
+        worlds_layout.addWidget(self.btn_complete_all)
+
+        # --- Profile & progress ---
+        self.group_profile = QGroupBox("Perfil y Progreso")
+        form_profile = QFormLayout(self.group_profile)
+
+        self.edit_username = QLineEdit()
+        self.spin_travel_level = self.create_spinbox(999)
+        self.spin_travel_pts = self.create_spinbox(99999999)
+
+        self.lbl_username = QLabel("Nombre de usuario:")
+        self.lbl_travel_level = QLabel("Nivel del Tronco del Viaje:")
+        self.lbl_travel_pts = QLabel("Puntos del Tronco del Viaje:")
+
+        form_profile.addRow(self.lbl_username, self.edit_username)
+        form_profile.addRow(self.lbl_travel_level, self.spin_travel_level)
+        form_profile.addRow(self.lbl_travel_pts, self.spin_travel_pts)
+
+        # --- Game settings (difficulty + toggles; hotkeys not included yet) ---
+        self.group_settings = QGroupBox("Ajustes del Juego")
+        form_settings = QFormLayout(self.group_settings)
+
+        self.edit_difficulty = QLineEdit()
+        self.edit_difficulty.setMaxLength(16)
+        self.lbl_difficulty = QLabel("Dificultad:")
+        form_settings.addRow(self.lbl_difficulty, self.edit_difficulty)
+
+        self.settings_toggles = {}
+        self.settings_toggle_lang = {
+            "hard_mode": "set_hard_mode",
+            "hover_collect": "set_hover_collect",
+            "healthbars": "set_healthbars",
+            "damage_numbers": "set_damage_numbers",
+            "offscreen_zombie_acceleration": "set_offscreen_accel",
+            "pause_on_focus_lost": "set_pause_focus",
+            "replay_level_dialogue": "set_replay_dialogue",
+            "allow_drag_planting": "set_drag_planting",
+        }
+        for setting_key, lang_key in self.settings_toggle_lang.items():
+            cb = QCheckBox(setting_key)
+            self.settings_toggles[setting_key] = cb
+            form_settings.addRow(cb)
 
         left_column.addWidget(self.group_resources)
+        left_column.addWidget(self.group_profile)
         left_column.addWidget(self.group_keys)
         left_column.addWidget(self.group_events)
         left_column.addWidget(self.group_upgrades)
+        left_column.addWidget(self.group_worlds)
+        left_column.addWidget(self.group_settings)
         left_column.addStretch() 
         
         left_scroll.setWidget(left_widget) 
@@ -292,7 +399,33 @@ class PVZSaveManager(QMainWindow):
         self.plants_scroll.setWidget(self.plants_scroll_widget)
         
         plants_layout.addWidget(self.plants_scroll)
-        right_column.addWidget(self.group_plants)
+        right_column.addWidget(self.group_plants, stretch=2)
+
+        # --- Achievements ---
+        self.achievement_checkboxes = {}
+        self.ach_grid_row = 0
+        self.ach_grid_col = 0
+
+        self.group_achievements = QGroupBox("Logros")
+        ach_layout = QVBoxLayout(self.group_achievements)
+
+        ach_btn_layout = QHBoxLayout()
+        self.btn_unlock_all_ach = QPushButton("Desbloquear Todos")
+        self.btn_unlock_all_ach.clicked.connect(self.unlock_all_achievements)
+        self.btn_lock_all_ach = QPushButton("Bloquear Todos")
+        self.btn_lock_all_ach.clicked.connect(self.lock_all_achievements)
+        ach_btn_layout.addWidget(self.btn_unlock_all_ach)
+        ach_btn_layout.addWidget(self.btn_lock_all_ach)
+        ach_layout.addLayout(ach_btn_layout)
+
+        self.ach_scroll = QScrollArea()
+        self.ach_scroll.setWidgetResizable(True)
+        self.ach_scroll_widget = QWidget()
+        self.ach_grid_layout = QGridLayout(self.ach_scroll_widget)
+        self.ach_scroll.setWidget(self.ach_scroll_widget)
+        ach_layout.addWidget(self.ach_scroll)
+
+        right_column.addWidget(self.group_achievements, stretch=1)
 
         main_basic_layout.addWidget(left_scroll, stretch=1) 
         main_basic_layout.addLayout(right_column, stretch=2) 
@@ -364,19 +497,40 @@ class PVZSaveManager(QMainWindow):
         self.lbl_bday.setText(tr.get("lbl_bday", "Fiesta de Cumpleaños:"))
         self.lbl_lun.setText(tr.get("lbl_lun", "Año Lunar 2026 (Progreso 0-4):")) 
         self.lbl_bday2026.setText(tr.get("lbl_bday2026", "Fiesta Cumpleaños 2026 (Progreso 0-5):"))
+        self.lbl_summer.setText(tr.get("lbl_summer", "Noche de Verano 2026 (Progreso 0-5):"))
+        self.lbl_halloween.setText(tr.get("lbl_halloween", "Halloween 2026 (Progreso 0-5):"))
 
         self.group_upgrades.setTitle(tr.get("grp_upgrades", "Mejoras / Potenciadores"))
-        self.chk_upg_sunshovel_1.setText(tr.get("upg_sunshovel_1", "Pala de Sol (Nivel 1)"))
-        self.chk_upg_7_slots.setText(tr.get("upg_7_slots", "7 Espacios para Plantas"))
-        self.chk_upg_start_sun.setText(tr.get("upg_start_sun", "Sol Inicial Extra (Nivel 1)"))
-        self.chk_upg_sunshovel_2.setText(tr.get("upg_sunshovel_2", "Pala de Sol (Nivel 2)"))
-        self.chk_upg_mowerlaunch.setText(tr.get("upg_mowerlaunch", "Lanzacéspedes"))
-        self.chk_upg_firstaid.setText(tr.get("upg_firstaid", "Primeros Auxilios"))
-        self.chk_upg_instantrecharge.setText(tr.get("upg_instantrecharge", "Recarga Instantánea"))
+        for upgrade_id, lang_key, default_text in UPGRADES:
+            self.upgrade_checks[upgrade_id].setText(tr.get(lang_key, default_text))
 
         self.group_plants.setTitle(tr.get("grp_plants", "Desbloqueo de Plantas"))
         self.btn_unlock_all.setText(tr.get("btn_unlock_all", "Desbloquear Todas"))
         self.btn_lock_all.setText(tr.get("btn_lock_all", "Bloquear Todas"))
+
+        self.group_profile.setTitle(tr.get("grp_profile", "Perfil y Progreso"))
+        self.lbl_username.setText(tr.get("lbl_username", "Nombre de usuario:"))
+        self.lbl_travel_level.setText(tr.get("lbl_travel_level", "Nivel del Tronco del Viaje:"))
+        self.lbl_travel_pts.setText(tr.get("lbl_travel_pts", "Puntos del Tronco del Viaje:"))
+
+        self.group_settings.setTitle(tr.get("grp_settings", "Ajustes del Juego"))
+        self.lbl_difficulty.setText(tr.get("lbl_difficulty", "Dificultad:"))
+        for setting_key, lang_key in self.settings_toggle_lang.items():
+            self.settings_toggles[setting_key].setText(tr.get(lang_key, setting_key))
+
+        self.group_achievements.setTitle(tr.get("grp_achievements", "Logros"))
+        self.btn_unlock_all_ach.setText(tr.get("btn_unlock_all_ach", "Desbloquear Todos"))
+        self.btn_lock_all_ach.setText(tr.get("btn_lock_all_ach", "Bloquear Todos"))
+
+        self.group_worlds.setTitle(tr.get("grp_worlds", "Completar Mundos"))
+        self.chk_world_levels.setText(tr.get("chk_world_levels", "Niveles"))
+        self.chk_world_paths.setText(tr.get("chk_world_paths", "Caminos"))
+        self.chk_world_gates.setText(tr.get("chk_world_gates", "Puertas"))
+        self.chk_world_rewards.setText(tr.get("chk_world_rewards", "Recompensas"))
+        for world, btn in self.world_buttons.items():
+            world_name = tr.get(f"world_{world}", world)
+            btn.setText(tr.get("btn_complete_world", "Completar: {name}").format(name=world_name))
+        self.btn_complete_all.setText(tr.get("btn_complete_all", "Completar TODOS los mundos"))
 
     def load_config(self):
         if os.path.exists(self.config_file):
@@ -454,6 +608,14 @@ class PVZSaveManager(QMainWindow):
         for cb in self.plant_checkboxes.values():
             cb.setChecked(False)
 
+    def unlock_all_achievements(self):
+        for cb in self.achievement_checkboxes.values():
+            cb.setChecked(True)
+
+    def lock_all_achievements(self):
+        for cb in self.achievement_checkboxes.values():
+            cb.setChecked(False)
+
     def update_ui_from_data(self):
         self.is_updating_ui = True
         
@@ -486,15 +648,16 @@ class PVZSaveManager(QMainWindow):
         birthday2026_quest = mainquests.get("birthdayparty2026", {})
         self.spin_birthday2026.setValue(int(birthday2026_quest.get("progress", 0)))
 
+        summer_quest = mainquests.get("summernight2026", {})
+        self.spin_summer.setValue(int(summer_quest.get("progress", 0)))
+
+        halloween_quest = mainquests.get("halloween2026", {})
+        self.spin_halloween.setValue(int(halloween_quest.get("progress", 0)))
+
         # --- UPGRADES LOGIC ---
         upgrades = self.current_data.get("upgradeprogress", [])
-        self.chk_upg_sunshovel_1.setChecked("upgrade_sunshovel_lvl1" in upgrades)
-        self.chk_upg_7_slots.setChecked("upgrade_7_slots" in upgrades)
-        self.chk_upg_start_sun.setChecked("upgrade_starting_sun_lvl1" in upgrades)
-        self.chk_upg_sunshovel_2.setChecked("upgrade_sunshovel_lvl2" in upgrades)
-        self.chk_upg_mowerlaunch.setChecked("upgrade_mowerlaunch" in upgrades)
-        self.chk_upg_firstaid.setChecked("upgrade_firstaid" in upgrades)
-        self.chk_upg_instantrecharge.setChecked("upgrade_instantrecharge" in upgrades)
+        for upgrade_id, cb in self.upgrade_checks.items():
+            cb.setChecked(upgrade_id in upgrades)
 
         # --- PLANTS LOGIC ---
         plants_data = self.current_data.get("plant", {})
@@ -512,6 +675,33 @@ class PVZSaveManager(QMainWindow):
 
             is_owned = (plant_info.get("owned", 0.0) == 1.0)
             self.plant_checkboxes[plant_key].setChecked(is_owned)
+
+        # --- PROFILE & PROGRESS LOGIC ---
+        self.edit_username.setText(str(self.current_data.get("username", "")))
+        travellog_data = self.current_data.get("travellog", {})
+        self.spin_travel_level.setValue(int(travellog_data.get("level", 0)))
+        self.spin_travel_pts.setValue(int(travellog_data.get("pts", 0)))
+
+        # --- SETTINGS LOGIC ---
+        settings_data = self.current_data.get("settings", {})
+        self.edit_difficulty.setText(str(settings_data.get("difficulty", "")))
+        for setting_key, cb in self.settings_toggles.items():
+            cb.setChecked(bool(settings_data.get(setting_key, 0)))
+
+        # --- ACHIEVEMENTS LOGIC ---
+        achievements_data = self.current_data.get("achievements", {})
+        for ach_key, ach_value in achievements_data.items():
+            if ach_key not in self.achievement_checkboxes:
+                cb = QCheckBox(ach_key)
+                self.achievement_checkboxes[ach_key] = cb
+                self.ach_grid_layout.addWidget(cb, self.ach_grid_row, self.ach_grid_col)
+
+                self.ach_grid_col += 1
+                if self.ach_grid_col > 1:
+                    self.ach_grid_col = 0
+                    self.ach_grid_row += 1
+
+            self.achievement_checkboxes[ach_key].setChecked(bool(ach_value))
 
         pretty_json = json.dumps(self.current_data, indent=4)
         self.json_editor.setText(pretty_json)
@@ -647,22 +837,187 @@ class PVZSaveManager(QMainWindow):
                 lvl_data["finished"] = 0.0
             self.current_data["levelprogress"][lvl_key] = lvl_data
 
+        # --- SUMMER NIGHT 2026 & HALLOWEEN 2026 (quest + levels) ---
+        new_events = [
+            ("summernight2026", "summer20260", float(self.spin_summer.value()), 5),
+            ("halloween2026", "halloween20260", float(self.spin_halloween.value()), 5),
+        ]
+        for quest_key, level_prefix, progress, total in new_events:
+            quest = self.current_data["travellog"]["mainquests"].get(quest_key, {})
+            quest["progress"] = progress
+            quest["finished"] = 1.0 if progress >= float(total) else 0.0
+            quest["anim"] = "new"
+            if "displaynum" not in quest:
+                quest["displaynum"] = 0.0
+            self.current_data["travellog"]["mainquests"][quest_key] = quest
+
+            for i in range(1, total + 1):
+                lvl_key = f"{level_prefix}{i}"
+                lvl_data = self.current_data["levelprogress"].get(lvl_key, {"unlocked": 0.0, "anim": "locked", "finished": 0.0})
+                lvl_data["finished"] = 1.0 if i <= int(progress) else 0.0
+                self.current_data["levelprogress"][lvl_key] = lvl_data
+
+        # --- PROFILE & PROGRESS LOGIC (Save to JSON) ---
+        self.current_data["username"] = self.edit_username.text()
+        self.current_data["travellog"]["level"] = float(self.spin_travel_level.value())
+        self.current_data["travellog"]["pts"] = float(self.spin_travel_pts.value())
+
+        # --- SETTINGS LOGIC (Save to JSON) ---
+        if "settings" not in self.current_data:
+            self.current_data["settings"] = {}
+        settings_data = self.current_data["settings"]
+
+        difficulty_text = self.edit_difficulty.text().strip()
+        if difficulty_text or "difficulty" in settings_data:
+            settings_data["difficulty"] = difficulty_text
+
+        for setting_key, cb in self.settings_toggles.items():
+            if setting_key in settings_data or cb.isChecked():
+                original = settings_data.get(setting_key)
+                if isinstance(original, bool):
+                    settings_data[setting_key] = cb.isChecked()
+                else:
+                    settings_data[setting_key] = 1.0 if cb.isChecked() else 0.0
+
+        # --- ACHIEVEMENTS LOGIC (Save to JSON) ---
+        if "achievements" in self.current_data:
+            for ach_key, cb in self.achievement_checkboxes.items():
+                if ach_key in self.current_data["achievements"]:
+                    original = self.current_data["achievements"][ach_key]
+                    if isinstance(original, bool):
+                        self.current_data["achievements"][ach_key] = cb.isChecked()
+                    else:
+                        self.current_data["achievements"][ach_key] = 1.0 if cb.isChecked() else 0.0
+
         # --- UPGRADES LOGIC (Save to JSON) ---
-        new_upgrades = []
-        if self.chk_upg_sunshovel_1.isChecked(): new_upgrades.append("upgrade_sunshovel_lvl1")
-        if self.chk_upg_7_slots.isChecked(): new_upgrades.append("upgrade_7_slots")
-        if self.chk_upg_start_sun.isChecked(): new_upgrades.append("upgrade_starting_sun_lvl1")
-        if self.chk_upg_sunshovel_2.isChecked(): new_upgrades.append("upgrade_sunshovel_lvl2")
-        if self.chk_upg_mowerlaunch.isChecked(): new_upgrades.append("upgrade_mowerlaunch")
-        if self.chk_upg_firstaid.isChecked(): new_upgrades.append("upgrade_firstaid")
-        if self.chk_upg_instantrecharge.isChecked(): new_upgrades.append("upgrade_instantrecharge")
-        self.current_data["upgradeprogress"] = new_upgrades
+        self.current_data["upgradeprogress"] = self._build_upgrade_list()
 
         # --- PLANTS LOGIC (Save to JSON) ---
         if "plant" in self.current_data:
             for plant_key, cb in self.plant_checkboxes.items():
                 if plant_key in self.current_data["plant"]:
                     self.current_data["plant"][plant_key]["owned"] = 1.0 if cb.isChecked() else 0.0
+
+    def _build_upgrade_list(self):
+        """Builds "upgradeprogress" from the checkboxes.
+        Ids that have no checkbox are kept as they are, and the existing order is respected."""
+        checked = {uid for uid, cb in self.upgrade_checks.items() if cb.isChecked()}
+        existing = self.current_data.get("upgradeprogress", [])
+        if not isinstance(existing, list):
+            existing = []
+        result = []
+        for uid in existing:
+            if uid in result:
+                continue
+            if uid not in self.upgrade_checks or uid in checked:
+                result.append(uid)
+        for uid in self.upgrade_checks:
+            if uid in checked and uid not in result:
+                result.append(uid)
+        return result
+
+    # --- COMPLETE WORLDS ---
+    @staticmethod
+    def _set_flag(entry, key, value):
+        """Sets a flag keeping the type already used in the save (bool or 1.0/0.0)."""
+        if isinstance(entry.get(key), bool):
+            entry[key] = bool(value)
+        else:
+            entry[key] = 1.0 if value else 0.0
+
+    def _unlock_entry(self, entry, finished=False):
+        """Unlocks (and optionally finishes) an entry. Returns True if it changed."""
+        if not isinstance(entry, dict):
+            return False
+        before = json.dumps(entry, sort_keys=True)
+        self._set_flag(entry, "unlocked", True)
+        if finished:
+            self._set_flag(entry, "finished", True)
+            entry["anim"] = "finished"
+        else:
+            entry["anim"] = "unlocked"
+        return json.dumps(entry, sort_keys=True) != before
+
+    def _complete_world_data(self, world):
+        """Completes one world inside current_data using the checked categories. Returns the counts."""
+        counts = {"levels": 0, "paths": 0, "gates": 0, "rewards": 0}
+        gate_prefix = WORLD_COMPLETE_INFO[world]["gate"]
+
+        if self.chk_world_levels.isChecked():
+            for key, entry in self.current_data.get("levelprogress", {}).items():
+                if key.startswith(world) and self._unlock_entry(entry, finished=True):
+                    counts["levels"] += 1
+
+        if self.chk_world_paths.isChecked():
+            for key, entry in self.current_data.get("pathprogress", {}).items():
+                # Branch beams are left untouched: they only exist for real branches
+                if key.startswith(f"{world}_") and "_beam_branch_" not in key:
+                    if self._unlock_entry(entry):
+                        counts["paths"] += 1
+
+        if self.chk_world_gates.isChecked():
+            for key, entry in self.current_data.get("gateprogress", {}).items():
+                if key.startswith(gate_prefix) and self._unlock_entry(entry):
+                    counts["gates"] += 1
+
+        if self.chk_world_rewards.isChecked():
+            for key, entry in self.current_data.get("rewardprogress", {}).items():
+                if key.startswith(f"{world}_reward_") and self._unlock_entry(entry):
+                    counts["rewards"] += 1
+
+        return counts
+
+    def complete_world(self, world):
+        tr = TRANSLATIONS.get(self.current_lang, TRANSLATIONS["es"])
+        if not self.current_data:
+            QMessageBox.warning(self, tr.get("msg_error", "Error"), tr.get("msg_no_data", "Sin datos"))
+            return
+
+        world_name = tr.get(f"world_{world}", world)
+        answer = QMessageBox.question(
+            self, tr.get("grp_worlds", "Completar Mundos"),
+            tr.get("msg_world_confirm", "¿Completar {name}?").format(name=world_name))
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+
+        # Keep any pending edits from the basic tab before touching the data
+        self.update_data_from_basic_ui()
+        counts = self._complete_world_data(world)
+        self.update_ui_from_data()
+
+        if sum(counts.values()) == 0:
+            QMessageBox.information(self, tr.get("msg_success", "Éxito"),
+                                    tr.get("msg_world_nothing", "Nada que completar en {name}.").format(name=world_name))
+        else:
+            QMessageBox.information(self, tr.get("msg_success", "Éxito"),
+                                    tr.get("msg_world_done", "{name} completado.").format(name=world_name, **counts))
+
+    def complete_all_worlds(self):
+        tr = TRANSLATIONS.get(self.current_lang, TRANSLATIONS["es"])
+        if not self.current_data:
+            QMessageBox.warning(self, tr.get("msg_error", "Error"), tr.get("msg_no_data", "Sin datos"))
+            return
+
+        answer = QMessageBox.question(
+            self, tr.get("grp_worlds", "Completar Mundos"),
+            tr.get("msg_world_all_confirm", "¿Completar TODOS los mundos?"))
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+
+        self.update_data_from_basic_ui()
+        totals = {"levels": 0, "paths": 0, "gates": 0, "rewards": 0}
+        for world in WORLD_COMPLETE_INFO:
+            counts = self._complete_world_data(world)
+            for key in totals:
+                totals[key] += counts[key]
+        self.update_ui_from_data()
+
+        if sum(totals.values()) == 0:
+            QMessageBox.information(self, tr.get("msg_success", "Éxito"),
+                                    tr.get("msg_world_all_nothing", "Nada que completar."))
+        else:
+            QMessageBox.information(self, tr.get("msg_success", "Éxito"),
+                                    tr.get("msg_world_all_done", "Mundos completados.").format(**totals))
 
     def update_data_from_advanced_ui(self):
         tr = TRANSLATIONS.get(self.current_lang, TRANSLATIONS["es"])
